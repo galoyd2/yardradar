@@ -75,13 +75,11 @@ export default function FindSalesScreen() {
 
   // This function is wrapped in useCallback to prevent it from being recreated on every render,
   // which would cause an infinite loop in the useEffect that depends on it.
-  // Fixed fetchSales function
-    // Fixed fetchSales function
   const fetchSales = useCallback(async () => {
     setLoading(true);
     try {
       const blocked = await getBlockedUsers();
-        setSales(salesData.filter((s) => !blocked.includes(s.userId)));
+      const salesRef = collection(db, 'sales');
       let q = query(salesRef, where('hasCoordinates', '==', true));
 
       if (dateFilter === 'today') {
@@ -102,7 +100,7 @@ export default function FindSalesScreen() {
 
       const snapshot = await getDocs(q);
       const salesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      setSales(salesData);
+      setSales(salesData.filter((s) => !blocked.includes(s.userId)));
     } catch (err) {
       console.error('Error fetching sales:', err);
       Alert.alert('Error', 'Could not fetch sales data.');
